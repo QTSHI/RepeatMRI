@@ -1,0 +1,9 @@
+*
+!/.gitignore
+!/README.md
+!/study.py
+!/run.py
+!/analysis/
+!/src/
+!/analysis/*.py
+!/src/*.py
