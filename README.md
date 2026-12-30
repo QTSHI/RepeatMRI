@@ -1,17 +1,27 @@
 # RepeatMRI
 
-Source code for paired experiments on training targets and reference noise in repeat-scan MRI denoising. The pipeline downloads public inputs, constructs the comparisons, fits networks on a GPU and recomputes selection decisions from losses.
+Which denoising model looks best when the reference MRI scan is itself noisy? RepeatMRI compares training targets and scoring references using paired repeat scans, simulated signals and fixed model comparisons.
+
+重复扫描 MRI 去噪中，参考图像本身也有噪声。这个项目比较不同训练目标和评分参照下的模型选择结果。可先在本机离线检查实验脚本。
 
 This repository contains code and operating instructions only. It contains no scan list, measured transform, image, model weight, score, execution log or article. The programs read the official split at runtime and refit the rigid maps. Keep the output directory private. Downloaded metadata and logs there can contain dataset identifiers.
 
-## Getting started
+## Offline check
 
-Use a clean Google Colab GPU runtime connected to VS Code. Run commands from the repository root in the remote terminal. A standard-library check compiles all jobs without accessing data or starting training.
+Use Python 3.12 or 3.13 from the repository root. Only the standard library is needed. Both commands can run offline with no data, weights or GPU.
 
 ~~~sh
 python run.py check
 python run.py list
 ~~~
+
+The first command should print `28 jobs and 13 analyses compiled. No data accessed.` The second lists the stage names. These checks cover script generation and syntax. Recomputing scores requires the experiments below.
+
+The [R10 source snapshot](https://github.com/QTSHI/RepeatMRI/tree/02e7c55fc928a37723274d71fc84ccf8b5c21a86) fixes the original code and setup notes. Use that commit when referring to the original pipeline.
+
+## Full GPU experiment
+
+Start in a fresh Google Colab GPU runtime with the repository checked out. The commands below download inputs, train networks and recompute selection decisions. Keep all working files outside the checkout.
 
 The original GPU environment used a Tesla T4 (15 GiB), Python 3.13, PyTorch 2.14.1 with CUDA 13.0, NumPy 2.4.6, SciPy 1.16.3, h5py 3.14.0, OpenCV 4.14.0 and NiBabel 5.5.0. Use a CUDA-compatible CuPy build, requests and threadpoolctl. Install SimpleITK in the remote runtime. Check dataset terms before downloading. Allow several hours and ample temporary disk space (at least 60 GiB recommended).
 
@@ -24,7 +34,7 @@ python run.py archive
 python run.py analyse
 ~~~
 
-The equivalent single command is **python run.py all**. All modes use **/content/repeatmri-run** by default. To change it pass the same **--work /absolute/path** outside the checkout on every command. Start each independent run in a fresh directory. To repeat one completed or interrupted step use **python run.py job STAGE** with a name shown by **list**. A rerun overwrites that step's local output. Rerun all dependent steps afterward. No files are sent to a tracking service.
+The equivalent single command is **python run.py all**. Experiment outputs default to **/content/repeatmri-run**. To change it pass the same **--work /absolute/path** outside the checkout on every command. Start each independent run in a fresh directory. To repeat one completed or interrupted step use **python run.py job STAGE** with a name shown by **list**. A rerun overwrites that step's local output. Rerun all dependent steps afterward. No files are sent to a tracking service.
 
 ## What runs
 
